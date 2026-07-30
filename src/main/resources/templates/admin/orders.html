@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Orders - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f3f4f6;
+        }
+
+        .card {
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 6px;
+            padding: 0.4rem 0.6rem;
+        }
+
+        a.nav-link {
+            font-weight: 600;
+            color: #374151 !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="/admin/dashboard">
+                <i class="fas fa-tractor me-1"></i>FarmRent Admin
+            </a>
+
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/admin/dashboard">Dashboard</a>
+                <a class="nav-link" href="/admin/equipment">Equipment</a>
+                <a class="nav-link" href="/admin/users">Users</a>
+                <a class="nav-link active" href="/admin/orders">Orders</a>
+                <a class="nav-link" href="/admin/logs">Logs</a>
+                <a class="nav-link" href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold"><i class="fas fa-handshake me-2 text-primary"></i>Manage Orders</h2>
+        </div>
+
+        <!-- FLASH MESSAGES -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle me-2"></i><span th:text="${successMessage}"></span>
+            <button class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle me-2"></i><span th:text="${errorMessage}"></span>
+            <button class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- ORDERS TABLE -->
+        <div class="card p-3">
+            <div class="table-responsive">
+                <table class="table align-middle table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Equipment</th>
+                            <th>Renter</th>
+                            <th>Total Amount</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="order, stat : ${orders}">
+                            <td th:text="${stat.index + 1}">1</td>
+
+                            <td>
+                                <strong th:text="${order.equipment.name}">Equipment</strong>
+                                <br>
+                                <small class="text-muted" th:text="${order.equipment.brand}">Brand</small>
+                            </td>
+
+                            <td>
+                                <i class="fas fa-user text-secondary"></i>
+                                <span th:text="${order.renter.username}">User</span>
+                            </td>
+
+                            <td>₹<span th:text="${order.totalAmount}">0</span></td>
+
+                            <td th:text="${#temporals.format(order.startDate, 'MMM dd, yyyy')}">Start</td>
+
+                            <td th:text="${#temporals.format(order.endDate, 'MMM dd, yyyy')}">End</td>
+
+                            <td>
+
+                                <!-- ===== ENUM-SAFE STATUS LOGIC ===== -->
+
+                                <!-- approvalStatus -->
+                                <span th:if="${order.approvalStatus != null and order.approvalStatus.name() == 'PENDING'}"
+                                      class="badge bg-warning text-dark status-badge">Pending</span>
+
+                                <span th:if="${order.approvalStatus != null and order.approvalStatus.name() == 'APPROVED'}"
+                                      class="badge bg-success status-badge">Approved</span>
+
+                                <span th:if="${order.approvalStatus != null and order.approvalStatus.name() == 'REJECTED'}"
+                                      class="badge bg-danger status-badge">Rejected</span>
+
+                                <!-- if approvalStatus null → show paymentStatus -->
+                                <span th:if="${order.approvalStatus == null and order.paymentStatus == 'PAID'}"
+                                      class="badge bg-success status-badge">Paid</span>
+
+                                <span th:if="${order.approvalStatus == null and order.paymentStatus != null and order.paymentStatus != 'PAID'}"
+                                      class="badge bg-secondary status-badge" th:text="${order.paymentStatus}">
+                                      Payment
+                                </span>
+
+                                <!-- fallback -->
+                                <span th:if="${order.approvalStatus == null and order.paymentStatus == null}"
+                                      class="badge bg-light text-dark status-badge">N/A</span>
+
+                            </td>
+
+                        </tr>
+
+                        <!-- EMPTY STATE -->
+                        <tr th:if="${orders == null or orders.isEmpty()}">
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                                No orders available.
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

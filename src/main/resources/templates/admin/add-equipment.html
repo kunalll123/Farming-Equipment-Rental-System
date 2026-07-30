@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Equipment - Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/admin/dashboard">Admin</a>
+    <div class="navbar-nav ms-auto">
+      <a class="nav-link" href="/admin/equipment-requests">Requests</a>
+      <a class="nav-link" href="/logout">Logout</a>
+      <a class="nav-link" href="/admin/dashboard">Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container my-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-dark text-white">
+      <h5 class="mb-0">Add Equipment (Direct)</h5>
+    </div>
+    <div class="card-body">
+      <!-- Single form with modelAttribute -->
+      <form th:action="@{/admin/add-equipment}" method="post" enctype="multipart/form-data" th:object="${equipmentDTO}">
+        <div class="mb-3">
+            <label>Name</label>
+            <input type="text" class="form-control" th:field="*{name}" required>
+        </div>
+        <div class="mb-3">
+            <label>Category</label>
+            <select class="form-select" th:field="*{category}" required>
+    <option value="">Select category</option>
+    <option value="Tractor">Tractor</option>
+    <option value="Harvester">Harvester</option>
+    <option value="Irrigation">Irrigation</option>
+    <option value="Drone">Drone</option>
+    <option value="Tiller">Tiller</option>
+    <option value="Sprayer">Sprayer</option>
+</select>
+
+        </div>
+        <div class="mb-3">
+            <label>Brand</label>
+            <input type="text" class="form-control" th:field="*{brand}">
+        </div>
+        <div class="mb-3">
+            <label>Condition</label>
+            <input type="text" class="form-control" th:field="*{equipmentCondition}">
+        </div>
+        <div class="mb-3">
+            <label>Capacity</label>
+            <input type="text" class="form-control" th:field="*{capacity}">
+        </div>
+        <div class="mb-3">
+            <label>Crops Suitable</label>
+            <input type="text" class="form-control" th:field="*{cropsSuitable}">
+        </div>
+        <div class="mb-3">
+            <label>Season</label>
+            <input type="text" class="form-control" th:field="*{season}">
+        </div>
+        <div class="mb-3">
+            <label>Year of Manufacture</label>
+            <input type="number" class="form-control" th:field="*{yearOfManufacture}">
+        </div>
+        <div class="mb-3">
+            <label>Location</label>
+            <input type="text" class="form-control" th:field="*{location}">
+        </div>
+        <div class="mb-3">
+            <label>Description</label>
+            <textarea class="form-control" th:field="*{description}"></textarea>
+        </div>
+        <div class="mb-3">
+            <label>Daily Rent Price (₹)</label>
+            <input type="number" class="form-control" th:field="*{dailyRentPrice}" required>
+        </div>
+        <div class="mb-3">
+            <label>Upload Image</label>
+            <input type="file" class="form-control" name="imageFile">
+        </div>
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">Add Equipment</button>
+            <a href="/admin/equipment-requests" class="btn btn-secondary">Back</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

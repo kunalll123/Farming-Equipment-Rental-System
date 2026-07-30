@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - FarmRent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #059669;
+            --primary-light: #10b981;
+            --primary-dark: #047857;
+            --secondary-teal: #0d9488;
+            --accent-emerald: #34d399;
+            --gradient-main: linear-gradient(135deg, #059669 0%, #0d9488 50%, #10b981 100%);
+            --gradient-accent: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            --gradient-bg: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 50%, #f0f9ff 100%);
+            --shadow-soft: 0 10px 40px rgba(5, 150, 105, 0.1);
+            --shadow-strong: 0 20px 60px rgba(5, 150, 105, 0.2);
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.18);
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .login-container {
+            min-height: 100vh;
+            background: var(--gradient-bg);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="%23059669" opacity="0.1"/><circle cx="75" cy="75" r="1.5" fill="%2310b981" opacity="0.15"/><circle cx="50" cy="10" r="0.8" fill="%230d9488" opacity="0.1"/><circle cx="90" cy="40" r="1.2" fill="%2334d399" opacity="0.12"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            33% {
+                transform: translateY(-10px) rotate(1deg);
+            }
+
+            66% {
+                transform: translateY(10px) rotate(-1deg);
+            }
+        }
+
+        /* Floating Elements */
+        .floating-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .floating-elements::before,
+        .floating-elements::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: var(--gradient-accent);
+            opacity: 0.1;
+            animation: floatElements 15s ease-in-out infinite;
+        }
+
+        .floating-elements::before {
+            width: 300px;
+            height: 300px;
+            top: 10%;
+            left: -5%;
+            animation-delay: 0s;
+        }
+
+        .floating-elements::after {
+            width: 200px;
+            height: 200px;
+            bottom: 10%;
+            right: -5%;
+            animation-delay: -7s;
+        }
+
+        @keyframes floatElements {
+
+            0%,
+            100% {
+                transform: translateY(0px) translateX(0px) rotate(0deg);
+            }
+
+            25% {
+                transform: translateY(-20px) translateX(10px) rotate(90deg);
+            }
+
+            50% {
+                transform: translateY(0px) translateX(20px) rotate(180deg);
+            }
+
+            75% {
+                transform: translateY(20px) translateX(10px) rotate(270deg);
+            }
+        }
+
+        /* Enhanced Login Card */
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: var(--shadow-strong);
+            border: 1px solid var(--glass-border);
+            overflow: hidden;
+            position: relative;
+            transform: translateY(0);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .login-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 80px rgba(5, 150, 105, 0.25);
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-main);
+        }
+
+        /* Brand Section Enhancement */
+        .brand-section {
+            background: var(--gradient-main);
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px 0 0 24px;
+        }
+
+        .brand-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-logo {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            animation: brandPulse 3s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes brandPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .brand-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(45deg, #ffffff, #f0fdfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .brand-subtitle {
+            font-size: 1.2rem;
+            font-weight: 500;
+            opacity: 0.95;
+            margin-bottom: 2rem;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: slideInLeft 0.6s ease forwards;
+        }
+
+        .feature-item:nth-child(1) {
+            animation-delay: 0.2s;
+        }
+
+        .feature-item:nth-child(2) {
+            animation-delay: 0.4s;
+        }
+
+        .feature-item:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes slideInLeft {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .feature-icon {
+            margin-right: 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Form Section Enhancement */
+        .form-section {
+            padding: 3rem;
+            position: relative;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .form-title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Enhanced Form Elements */
+        .form-group {
+            margin-bottom: 1.8rem;
+            position: relative;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.3s ease;
+        }
+
+        .input-group:focus-within {
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1), var(--shadow-strong);
+            transform: translateY(-2px);
+        }
+
+        .input-group-text {
+            background: var(--gradient-main);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 16px 0 0 16px;
+            font-size: 1.1rem;
+        }
+
+        .form-control {
+            border: none;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 0 16px 16px 0;
+            background: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            box-shadow: none;
+            border: none;
+            background: #ffffff;
+        }
+
+        .form-control::placeholder {
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        /* Enhanced Buttons */
+        .btn {
+            border-radius: 16px;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            border: none;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-success {
+            background: var(--gradient-main);
+            box-shadow: var(--shadow-soft);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: var(--gradient-main);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-strong);
+        }
+
+        .btn-outline-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: 2px solid transparent;
+        }
+
+        .btn-outline-primary:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .btn-outline-success {
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.1), rgba(16, 185, 129, 0.1));
+            color: var(--primary-green);
+            border: 2px solid var(--primary-light);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-outline-success:hover {
+            background: var(--gradient-accent);
+            color: white;
+            transform: translateY(-2px);
+            border-color: var(--accent-emerald);
+        }
+
+        /* Google Button Enhancement */
+        .google-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .google-btn img {
+            height: 20px;
+            margin-right: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .google-btn:hover img {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Alert Enhancement */
+        .alert {
+            border: none;
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
+            font-weight: 500;
+            border-left: 4px solid;
+            backdrop-filter: blur(10px);
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border-left-color: #ef4444;
+        }
+
+        .alert-success {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--primary-dark);
+            border-left-color: var(--primary-light);
+        }
+
+        /* Divider Enhancement */
+        hr {
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+            margin: 2rem 0;
+        }
+
+        /* Test Credentials Box */
+        .test-credentials {
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.05), rgba(16, 185, 129, 0.05));
+            border: 1px solid rgba(5, 150, 105, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Loading Animation */
+        .btn-loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            margin: auto;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: button-loading-spinner 0.8s ease infinite;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+        }
+
+        @keyframes button-loading-spinner {
+            from {
+                transform: rotate(0turn);
+            }
+
+            to {
+                transform: rotate(1turn);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .brand-section {
+                border-radius: 24px 24px 0 0;
+            }
+
+            .form-section {
+                padding: 2rem;
+            }
+
+            .brand-title {
+                font-size: 2rem;
+            }
+
+            .brand-logo {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .login-card {
+                margin: 1rem;
+                border-radius: 20px;
+            }
+
+            .form-section {
+                padding: 1.5rem;
+            }
+
+            .brand-title {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Page Load Animation */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Form Validation Styles */
+        .form-control:invalid {
+            border-right: 3px solid #ef4444;
+        }
+
+        .form-control:valid {
+            border-right: 3px solid #10b981;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="floating-elements"></div>
+
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10 col-xl-9">
+                    <div class="login-card fade-in">
+                        <div class="row g-0">
+                            <!-- Enhanced Brand Section -->
+                            <div class="col-lg-6 brand-section d-flex flex-column justify-content-center">
+                                <div class="brand-content p-5">
+                                    <div class="text-center mb-4">
+                                        <i class="fas fa-tractor brand-logo"></i>
+                                        <h2 class="brand-title">FarmRent</h2>
+                                        <p class="brand-subtitle">Your equipment rental marketplace</p>
+                                    </div>
+                                    <ul class="feature-list">
+                                        <li class="feature-item">
+                                            <div class="feature-icon">
+                                                <i class="fas fa-check-circle"></i>
+                                            </div>
+                                            Rent quality farm equipment
+                                        </li>
+                                        <li class="feature-item">
+                                            <div class="feature-icon">
+                                                <i class="fas fa-check-circle"></i>
+                                            </div>
+                                            List your equipment for extra income
+                                        </li>
+                                        <li class="feature-item">
+                                            <div class="feature-icon">
+                                                <i class="fas fa-check-circle"></i>
+                                            </div>
+                                            Secure and reliable platform
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Enhanced Login Form -->
+                            <div class="col-lg-6 form-section">
+                                <div class="form-header">
+                                    <h3 class="form-title">Welcome Back</h3>
+                                    <p class="form-subtitle">Please sign in to your account</p>
+                                </div>
+
+                                <!-- Enhanced Flash Messages -->
+                                <div class="alert alert-danger" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+                                <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}">
+                                </div>
+
+                                <form th:action="@{/login}" method="post" id="loginForm">
+                                    <div class="form-group">
+                                        <label for="username" class="form-label">Username</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                            <input type="text" class="form-control" id="username" name="username"
+                                                placeholder="Enter your username" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="password" class="form-label">Password</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                            <input type="password" class="form-control" id="password" name="password"
+                                                placeholder="Enter your password" required>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-success w-100 mb-3" id="loginBtn">
+                                        <i class="fas fa-sign-in-alt me-2"></i> Login
+                                    </button>
+                                </form>
+
+                                <!-- Enhanced Google Sign-In Button -->
+                                <div class="text-center mb-3">
+                                    <a class="btn btn-outline-primary w-100 google-btn"
+                                        href="/oauth2/authorization/google">
+                                        <img src="/images/google-logo.png" alt="Google"
+                                            onerror="this.style.display='none'" />
+                                        <i class="fab fa-google me-2" style="display:none;"></i>
+                                        Sign in with Google
+                                    </a>
+                                </div>
+
+                                <div class="text-center mb-4">
+                                    <p class="text-muted mb-3">Don't have an account?</p>
+                                    <a href="/register" class="btn btn-outline-success">
+                                        <i class="fas fa-user-plus me-2"></i> Create Account
+                                    </a>
+                                </div>
+
+                                <hr>
+
+                                <div class="test-credentials">
+                                    <small class="text-muted">
+                                        <strong>🔐 Test Credentials:</strong><br>
+                                        <span class="fw-bold text-success">Admin:</span> admin / admin123
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Enhanced form interactions
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const inputs = document.querySelectorAll('.form-control');
+
+            // Add floating label effect
+            inputs.forEach(input => {
+                input.addEventListener('focus', function () {
+                    this.parentElement.style.transform = 'scale(1.02)';
+                });
+
+                input.addEventListener('blur', function () {
+                    this.parentElement.style.transform = 'scale(1)';
+                });
+
+                // Real-time validation feedback
+                input.addEventListener('input', function () {
+                    if (this.value.length > 0) {
+                        this.style.borderRight = '3px solid #10b981';
+                    } else {
+                        this.style.borderRight = '';
+                    }
+                });
+            });
+
+            // Enhanced form submission
+            form.addEventListener('submit', function (e) {
+                loginBtn.classList.add('btn-loading');
+                loginBtn.innerHTML = '<span class="me-2">Signing in...</span>';
+
+                // Add shake animation for invalid inputs
+                inputs.forEach(input => {
+                    if (!input.value.trim()) {
+                        input.parentElement.style.animation = 'shake 0.5s ease-in-out';
+                        setTimeout(() => {
+                            input.parentElement.style.animation = '';
+                        }, 500);
+                    }
+                });
+            });
+
+            // Auto-fill test credentials
+            const testCredentials = document.querySelector('.test-credentials');
+            testCredentials.addEventListener('click', function () {
+                document.getElementById('username').value = 'admin';
+                document.getElementById('password').value = 'admin123';
+
+                // Trigger input events for validation
+                inputs.forEach(input => {
+                    input.dispatchEvent(new Event('input'));
+                });
+
+                // Add visual feedback
+                this.style.background = 'rgba(5, 150, 105, 0.1)';
+                setTimeout(() => {
+                    this.style.background = 'linear-gradient(135deg, rgba(5, 150, 105, 0.05), rgba(16, 185, 129, 0.05))';
+                }, 200);
+            });
+
+            // Handle Google image fallback
+            const googleImg = document.querySelector('.google-btn img');
+            if (googleImg) {
+                googleImg.onerror = function () {
+                    this.style.display = 'none';
+                    this.nextElementSibling.style.display = 'inline';
+                };
+            }
+
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', function (e) {
+                // Alt + T for test credentials
+                if (e.altKey && e.key === 't') {
+                    e.preventDefault();
+                    testCredentials.click();
+                }
+            });
+        });
+
+        // Shake animation for validation
+        const shakeKeyframes = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+        `;
+
+        const style = document.createElement('style');
+        style.textContent = shakeKeyframes;
+        document.head.appendChild(style);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - FarmRent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-yellow: #FFD700;
+            --primary-green: #10b981;
+            --dark-green: #059669;
+            --light-yellow: #fef3c7;
+            --light-green: #d1fae5;
+            --sidebar-bg: #1e293b;
+            --sidebar-hover: #334155;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --card-hover-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #6c6c6e 0%, #1b6d32 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            z-index: 0;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            z-index: 10;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar .nav-link {
+            color: #475569 !important;
+            font-weight: 500;
+            margin: 0 0.5rem;
+            padding: 0.5rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .navbar .nav-link:hover {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--primary-green) !important;
+        }
+
+        .notification-badge {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .container-fluid {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-card {
+            background: rgba(241, 239, 234, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-card h2 {
+            background: linear-gradient(135deg, #585b69, #e4daed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+            animation-fill-mode: both;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-hover-shadow);
+        }
+
+        .stat-card-1 {
+            background: linear-gradient(135deg, #10b981 0%, #cde9e0 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card-1::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .stat-card-2 {
+            background: linear-gradient(135deg, #f59e0b 0%, #f0bf86 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card-2::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .stat-card-3 {
+            background: linear-gradient(135deg, #3b82f6 0%, #a8b7d5 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card-3::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .stat-card-4 {
+            background: linear-gradient(135deg, #d1cbe0 0%, #deace1 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card-4::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .stat-card-1 .card-body,
+        .stat-card-2 .card-body,
+        .stat-card-3 .card-body,
+        .stat-card-4 .card-body {
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-card-1 i,
+        .stat-card-2 i,
+        .stat-card-3 i,
+        .stat-card-4 i {
+            opacity: 0.9;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+
+        .stat-card-1 h3,
+        .stat-card-2 h3,
+        .stat-card-3 h3,
+        .stat-card-4 h3 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin: 0.5rem 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #4b8587, #f1f6f5);
+            border: none;
+            padding: 1.25rem;
+        }
+
+        .card-header.bg-info {
+            background: linear-gradient(135deg, #3b8c04, #d4eae4) !important;
+        }
+
+        .card-header.bg-primary {
+            background: linear-gradient(135deg, #000000, #2563eb) !important;
+        }
+
+        .card-header h5 {
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .activity-card {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-left: 4px solid #e9ca94;
+            transition: all 0.3s ease;
+        }
+
+        .activity-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .equipment-img {
+            max-height: 60px;
+            width: auto;
+            border-radius: 8px;
+            margin-right: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .equipment-img:hover {
+            transform: scale(1.1);
+        }
+
+        .progress {
+            height: 12px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #049363, #059669);
+            border-radius: 10px;
+            animation: progressAnimation 1s ease-out;
+        }
+
+        @keyframes progressAnimation {
+            from {
+                width: 0 !important;
+            }
+        }
+
+        .badge {
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.bg-warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+            color: white !important;
+        }
+
+        .text-muted {
+            color: #64748b !important;
+        }
+
+        /* Stagger animation for cards */
+        .col-lg-3:nth-child(1) .card {
+            animation-delay: 0.1s;
+        }
+
+        .col-lg-3:nth-child(2) .card {
+            animation-delay: 0.2s;
+        }
+
+        .col-lg-3:nth-child(3) .card {
+            animation-delay: 0.3s;
+        }
+
+        .col-lg-3:nth-child(4) .card {
+            animation-delay: 0.4s;
+        }
+
+        /* Empty state styling */
+        .text-center.text-muted i {
+            opacity: 0.3;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.5);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(16, 185, 129, 0.7);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+
+            .stat-card-1 h3,
+            .stat-card-2 h3,
+            .stat-card-3 h3,
+            .stat-card-4 h3 {
+                font-size: 2rem;
+            }
+
+            .welcome-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="/admin/dashboard">
+                <i class="fas fa-tractor me-2"></i>FarmRent Admin
+            </a>
+
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/admin/equipment-approvals">
+                    Equipment Approvals
+                    <span class="badge notification-badge" th:if="${pendingEquipmentApprovals > 0}"
+                        th:text="${pendingEquipmentApprovals}"></span>
+                </a>
+
+                <a class="nav-link" href="/admin/rental-approvals">
+                    Rental Approvals
+                    <span class="badge notification-badge"
+                        th:if="${pendingRentalApprovals != null and pendingRentalApprovals > 0}"
+                        th:text="${pendingRentalApprovals}"></span>
+                </a>
+                <a class="nav-link" href="/admin/logs">Logs</a>
+                <a class="nav-link" href="/">Home</a>
+                <a class="nav-link" href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid my-4">
+        <!-- Admin Welcome -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="welcome-card">
+                    <h2 class="mb-1">Welcome back, <span th:text="${admin.username}">Admin</span>! 👋</h2>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-clock me-1"></i>
+                        <span th:text="${currentTime}">Current Time</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+       <div class="row mb-4">
+    <!-- Total Users -->
+    <div class="col-lg-3 col-md-6 mb-3">
+        <a href="/admin/users" style="text-decoration: none; color: inherit;">
+            <div class="card stat-card-1">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-3x mb-3"></i>
+                    <h3 th:text="${totalUsers}">0</h3>
+                    <p class="mb-0 fw-semibold">Total Users</p>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Equipment Listed -->
+    <div class="col-lg-3 col-md-6 mb-3">
+        <a href="/admin/equipment" style="text-decoration: none; color: inherit;">
+            <div class="card stat-card-2">
+                <div class="card-body text-center">
+                    <i class="fas fa-tools fa-3x mb-3"></i>
+                    <h3 th:text="${totalEquipment}">0</h3>
+                    <p class="mb-0 fw-semibold">Equipment Listed</p>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Total Orders -->
+    <div class="col-lg-3 col-md-6 mb-3">
+        <a href="/admin/orders" style="text-decoration: none; color: inherit;">
+            <div class="card stat-card-3">
+                <div class="card-body text-center">
+                    <i class="fas fa-handshake fa-3x mb-3"></i>
+                    <h3 th:text="${totalOrders}">0</h3>
+                    <p class="mb-0 fw-semibold">Total Orders</p>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Total Revenue (Clickable) -->
+<div class="col-lg-3 col-md-6 mb-3">
+    <a href="/admin/revenue" style="text-decoration:none; color:inherit;">
+        <div class="card stat-card-4">
+            <div class="card-body text-center">
+                <i class="fas fa-rupee-sign fa-3x mb-3"></i>
+                <h3>₹<span th:text="${#numbers.formatDecimal(totalRevenue, 0, 0)}">0</span></h3>
+                <p class="mb-0 fw-semibold">Total Revenue</p>
+            </div>
+        </div>
+    </a>
+</div>
+
+</div>
+
+        <!-- Stats + Pending Approvals -->
+        <div class="row mb-4">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header text-white">
+                        <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>This Month Stats</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <h4 class="text-success" th:text="${monthlyOrders}">0</h4>
+                                <small class="text-muted fw-semibold">New Orders</small>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <h4 class="text-warning">₹<span
+                                        th:text="${#numbers.formatDecimal(monthlyRevenue, 0, 0)}">0</span></h4>
+                                <small class="text-muted fw-semibold">Revenue</small>
+                            </div>
+                        </div>
+                        <div class="progress mb-2">
+                            <div class="progress-bar" role="progressbar"
+                                th:style="'width: ' + (${monthlyOrders > 0 ? (monthlyOrders * 100.0 / totalOrders) : 0}) + '%'">
+                            </div>
+                        </div>
+                        <small class="text-muted">Monthly performance</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-tools me-2"></i>Recent Equipment Submissions</h5>
+                    </div>
+                    <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                        <div th:if="${recentEquipmentSubmissions.isEmpty()}" class="text-center py-3 text-muted">
+                            <i class="fas fa-inbox fa-3x mb-2"></i>
+                            <p>No pending equipment submissions</p>
+                        </div>
+
+                        <div th:each="equipment : ${recentEquipmentSubmissions}" class="activity-card p-3 mb-2 rounded">
+                            <div class="d-flex align-items-center">
+                                <div>
+                                    <img th:src="${#strings.isEmpty(equipment.imagePath)} ? @{/images/placeholder.png} : ${equipment.imagePath}"
+                                        alt="Equipment" class="equipment-img">
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1 fw-bold" th:text="${equipment.name}">Equipment Name</h6>
+                                    <small class="text-muted">
+                                        <span th:text="${equipment.brand}">Brand</span> •
+                                        <span th:text="${equipment.yearOfManufacture}">Year</span> •
+                                        <span th:text="${equipment.equipmentCondition}">Condition</span> •
+                                        <span th:text="${equipment.location}">Location</span>
+                                    </small><br>
+                                    <small class="text-muted">
+                                        by <span th:text="${equipment.owner.username}">Owner</span> •
+                                        <span
+                                            th:text="${#temporals.format(equipment.createdDate, 'MMM dd')}">Date</span>
+                                    </small>
+                                </div>
+                                <span class="badge bg-warning text-white ms-2">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Rentals -->
+        <div class="row">
+            <div class="col-12 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-handshake me-2"></i>Recent Rental Requests</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${recentRentalRequests == null or recentRentalRequests.isEmpty()}"
+                            class="text-center py-3 text-muted">
+                            <i class="fas fa-inbox fa-3x mb-2"></i>
+                            <p>No pending rental requests</p>
+                        </div>
+
+                        <div class="row">
+                            <div th:each="rental : ${recentRentalRequests}" class="col-md-6 mb-3">
+                                <div class="activity-card p-3 rounded">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1 fw-bold" th:text="${rental.equipment.name}">Equipment Name
+                                            </h6>
+                                            <small class="text-muted">
+                                                by <span th:text="${rental.renter.username}">Renter</span> •
+                                                ₹<span th:text="${rental.totalAmount}">0</span> •
+                                                <span
+                                                    th:text="${#temporals.format(rental.createdDate, 'MMM dd')}">Date</span>
+                                            </small>
+                                        </div>
+                                        <span class="badge bg-warning text-white">Pending</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

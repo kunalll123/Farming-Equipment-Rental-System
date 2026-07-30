@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Notifications - FarmRent</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f8fdf9;
+      color: #555;
+      line-height: 1.6;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: linear-gradient(135deg, #2e7d32 0%, #66bb6a 100%) !important;
+      box-shadow: 0 4px 20px rgba(46, 125, 50, 0.2);
+      padding: 1rem 0;
+    }
+
+    .navbar-brand {
+      font-size: 1.8rem;
+      font-weight: 800 !important;
+      color: white !important;
+      transition: all 0.3s ease;
+    }
+
+    .navbar-brand:hover {
+      transform: scale(1.05);
+    }
+
+    .navbar-brand i {
+      font-size: 1.6rem;
+    }
+
+    .navbar-nav .nav-link {
+      color: rgba(255, 255, 255, 0.9) !important;
+      font-weight: 500;
+      padding: 0.5rem 1rem !important;
+      border-radius: 8px;
+      margin: 0 0.25rem;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .navbar-nav .nav-link:hover,
+    .navbar-nav .nav-link.active {
+      background: rgba(255, 255, 255, 0.2);
+      color: white !important;
+      transform: translateY(-2px);
+    }
+
+    .navbar-nav .badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      padding: 0.3rem 0.5rem;
+      font-size: 0.7rem;
+      border-radius: 10px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.1);
+      }
+    }
+
+    /* Page Header */
+    .page-header {
+      background: linear-gradient(135deg, rgba(102, 187, 106, 0.1) 0%, rgba(46, 125, 50, 0.05) 100%);
+      padding: 3rem 0 2rem;
+      margin-bottom: 2.5rem;
+      border-radius: 0 0 30px 30px;
+    }
+
+    .page-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #2e7d32;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .page-title i {
+      font-size: 2rem;
+    }
+
+    .notification-count {
+      background: linear-gradient(135deg, #66bb6a, #81c784);
+      color: white;
+      padding: 0.5rem 1.5rem;
+      border-radius: 25px;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-left: 1rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: white;
+      border-radius: 25px;
+      padding: 5rem 2rem;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(102, 187, 106, 0.08);
+      border: 2px solid #e8f5e9;
+      margin: 3rem 0;
+    }
+
+    .empty-state i {
+      font-size: 5rem;
+      background: linear-gradient(135deg, #66bb6a, #81c784);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1.5rem;
+    }
+
+    .empty-state h4 {
+      color: #2e7d32;
+      font-weight: 700;
+      font-size: 1.8rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .empty-state p {
+      color: #757575;
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+    }
+
+    .empty-state .btn {
+      background: linear-gradient(135deg, #66bb6a, #81c784);
+      border: none;
+      color: white;
+      padding: 0.75rem 2rem;
+      border-radius: 25px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .empty-state .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 187, 106, 0.3);
+    }
+
+    /* Notification Cards */
+    .notifications-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .notification-card {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 4px 15px rgba(102, 187, 106, 0.08);
+      border-left: 5px solid #66bb6a;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .notification-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 5px;
+      height: 100%;
+      background: linear-gradient(180deg, #66bb6a, #81c784);
+      transition: width 0.3s ease;
+    }
+
+    .notification-card:hover {
+      transform: translateX(5px);
+      box-shadow: 0 8px 25px rgba(102, 187, 106, 0.15);
+    }
+
+    .notification-card:hover::before {
+      width: 8px;
+    }
+
+    .notification-header {
+      display: flex;
+      align-items: start;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .notification-icon {
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, #e8f5e9, #f1f8f4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .notification-icon i {
+      font-size: 1.2rem;
+      color: #66bb6a;
+    }
+
+    .notification-content {
+      flex: 1;
+    }
+
+    .notification-message {
+      color: #2e7d32;
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.6;
+      margin-bottom: 0.5rem;
+    }
+
+    .notification-date {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #757575;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .notification-date i {
+      color: #66bb6a;
+      font-size: 0.9rem;
+    }
+
+    .notification-badge {
+      background: linear-gradient(135deg, #66bb6a, #81c784);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 15px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: auto;
+    }
+
+    /* Mark as Read Button */
+    .mark-read-btn {
+      background: transparent;
+      border: 2px solid #e8f5e9;
+      color: #66bb6a;
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-top: 0.5rem;
+    }
+
+    .mark-read-btn:hover {
+      background: #e8f5e9;
+      border-color: #66bb6a;
+      color: #2e7d32;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Filter Section */
+    .filter-section {
+      background: white;
+      padding: 1rem 1.5rem;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(102, 187, 106, 0.08);
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .filter-label {
+      font-weight: 600;
+      color: #2e7d32;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .clear-all-btn {
+      background: linear-gradient(135deg, #ef5350, #e57373);
+      border: none;
+      color: white;
+      padding: 0.5rem 1.5rem;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    .clear-all-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(239, 83, 80, 0.3);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .navbar-nav {
+        margin-top: 1rem;
+      }
+
+      .navbar-nav .nav-link {
+        margin: 0.25rem 0;
+      }
+
+      .page-header {
+        padding: 2rem 0 1.5rem;
+      }
+
+      .page-title {
+        font-size: 1.75rem;
+        flex-direction: column;
+        align-items: start;
+        gap: 0.5rem;
+      }
+
+      .notification-count {
+        margin-left: 0;
+      }
+
+      .notification-card {
+        padding: 1.25rem;
+      }
+
+      .notification-header {
+        flex-direction: column;
+      }
+
+      .notification-icon {
+        width: 40px;
+        height: 40px;
+      }
+
+      .filter-section {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .clear-all-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="/user/dashboard">
+        <i class="fas fa-tractor me-2"></i>FarmRent
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <div class="navbar-nav ms-auto">
+          <a class="nav-link" href="/user/dashboard">Dashboard</a>
+          <a class="nav-link active" href="/user/notifications">
+            Notifications
+            <span class="badge bg-danger" th:if="${!notifications.isEmpty()}" th:text="${notifications.size()}"></span>
+          </a>
+          <a class="nav-link" href="/logout">Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <h2 class="page-title">
+        <i class="fas fa-bell"></i>
+        <span>Your Notifications</span>
+        <span class="notification-count" th:if="${!notifications.isEmpty()}">
+          <span th:text="${notifications.size()}"></span> New
+        </span>
+      </h2>
+    </div>
+  </div>
+
+  <div class="container my-4">
+
+    <!-- Filter/Action Bar -->
+    <div class="filter-section fade-in" th:if="${!notifications.isEmpty()}">
+      <div class="filter-label">
+        <i class="fas fa-filter"></i>
+        <span th:text="${notifications.size()} + ' notification(s)'"></span>
+      </div>
+      <button class="clear-all-btn">
+        <i class="fas fa-check-double me-2"></i>Mark All as Read
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${notifications.isEmpty()}" class="empty-state fade-in">
+      <i class="fas fa-bell-slash"></i>
+      <h4>All Caught Up!</h4>
+      <p>You don't have any notifications right now. We'll keep you updated here when something happens.</p>
+      <a href="/user/dashboard" class="btn">
+        <i class="fas fa-home me-2"></i>Back to Dashboard
+      </a>
+    </div>
+
+    <!-- Notifications List -->
+    <div th:if="${!notifications.isEmpty()}" class="notifications-container">
+      <div th:each="notification, iterStat : ${notifications}" class="notification-card"
+        th:style="'animation-delay: ' + ${iterStat.index * 0.1} + 's'">
+
+        <div class="notification-header">
+          <div class="notification-icon">
+            <i class="fas fa-info-circle"></i>
+          </div>
+
+          <div class="notification-content">
+            <p class="notification-message" th:text="${notification.message}">
+              Notification message
+            </p>
+
+            <div class="notification-date">
+              <i class="fas fa-clock"></i>
+              <span th:text="${#temporals.format(notification.createdDate, 'MMM dd, yyyy HH:mm')}">
+                Date
+              </span>
+            </div>
+
+            <button class="mark-read-btn">
+              <i class="fas fa-check me-1"></i>Mark as Read
+            </button>
+          </div>
+
+          <span class="notification-badge">New</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Smooth scrolling
+    document.documentElement.style.scrollBehavior = 'smooth';
+
+    // Add stagger animation to notification cards
+    document.addEventListener('DOMContentLoaded', function () {
+      const cards = document.querySelectorAll('.notification-card');
+      cards.forEach((card, index) => {
+        card.style.animation = `slideIn 0.6s ease-out ${index * 0.1}s both`;
+      });
+
+      // Mark as read functionality (you can connect this to your backend)
+      const markReadButtons = document.querySelectorAll('.mark-read-btn');
+      markReadButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+          const card = this.closest('.notification-card');
+          card.style.opacity = '0.5';
+          this.innerHTML = '<i class="fas fa-check-double me-1"></i>Read';
+          this.disabled = true;
+          this.style.cursor = 'not-allowed';
+        });
+      });
+
+      // Clear all functionality
+      const clearAllBtn = document.querySelector('.clear-all-btn');
+      if (clearAllBtn) {
+        clearAllBtn.addEventListener('click', function () {
+          if (confirm('Are you sure you want to mark all notifications as read?')) {
+            const cards = document.querySelectorAll('.notification-card');
+            cards.forEach((card, index) => {
+              setTimeout(() => {
+                card.style.opacity = '0.5';
+                const btn = card.querySelector('.mark-read-btn');
+                if (btn) {
+                  btn.innerHTML = '<i class="fas fa-check-double me-1"></i>Read';
+                  btn.disabled = true;
+                }
+              }, index * 100);
+            });
+          }
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>
